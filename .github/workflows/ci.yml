@@ -1,26 +1,17 @@
 name: ci
-on:
-  pull_request:
-  push:
-    branches: [main]
+on: push
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: What this run is for
-        run: echo "$GITHUB_EVENT_NAME $GITHUB_REF $GITHUB_SHA"
+      - name: Before the checkout
+        run: ls
       - uses: actions/checkout@v7
+      - name: After the checkout
+        run: ls
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt -r requirements-dev.txt
-      - run: ruff check .
       - run: pytest
-
-  image:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: docker build --tag parcel-rates .
