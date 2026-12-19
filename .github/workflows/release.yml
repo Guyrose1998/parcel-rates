@@ -1,0 +1,46 @@
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: The image to release, by its digest
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ${{ inputs.image }}
+
+jobs:
+  dev:
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy
+        env:
+          DATABASE_HOST: ${{ vars.DATABASE_HOST }}
+        run: bash deploy.sh "$IMAGE"
+
+  staging:
+    needs: dev
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy
+        env:
+          DATABASE_HOST: ${{ vars.DATABASE_HOST }}
+        run: bash deploy.sh "$IMAGE"
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy
+        env:
+          DATABASE_HOST: ${{ vars.DATABASE_HOST }}
+        run: bash deploy.sh "$IMAGE"
