@@ -1,7 +1,7 @@
 """What it costs to send a parcel."""
 
 BASE = {"north": 12, "south": 15}
-PER_KG = 2
+PER_KG = 2.5
 HEAVY = 20
 
 
